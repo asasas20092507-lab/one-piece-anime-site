@@ -5,12 +5,24 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import AnimeCatalog from "./pages/AnimeCatalog";
+import AnimeDetail from "./pages/AnimeDetail";
+import Profile from "./pages/Profile";
+import AdminPanel from "./pages/AdminPanel";
+import MangaCatalog from "./pages/MangaCatalog";
+import MangaDetail from "./pages/MangaDetail";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/anime"} component={AnimeCatalog} />
+      <Route path={"/anime/:id"} component={AnimeDetail} />
+      <Route path={"/manga"} component={MangaCatalog} />
+      <Route path={"/manga/:id"} component={MangaDetail} />
+      <Route path={"/profile"} component={Profile} />
+      <Route path={"/admin"} component={AdminPanel} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
