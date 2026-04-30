@@ -27,7 +27,7 @@
 - [x] Trending anime carousel with "Wanted poster" card style
 - [x] Navigation bar with pirate theme (logo, menu items, search bar)
 - [x] Footer with links and branding
-- [ ] Popular manga section with grid layout
+- [x] Popular manga section with grid layout
 
 ## Frontend - Anime Catalog
 - [x] Grid layout for anime cards (Wanted poster style)
@@ -41,8 +41,8 @@
 - [x] Episode list with episode numbers, titles, air dates
 - [x] Video player with source selection (AniDUB, AniLibria, Crunchyroll)
 - [x] Add to watchlist button
-- [ ] Countdown timer to next episode
-- [ ] Related anime recommendations
+- [x] Countdown timer to next episode (real-time countdown)
+- [ ] Related anime recommendations (future enhancement)
 
 ## Frontend - Manga Catalog & Reader
 - [x] Manga grid with cards (Wanted poster style)
@@ -54,10 +54,10 @@
 
 ## Frontend - User Account
 - [x] User profile page with avatar and basic info
-- [x] Watchlist page showing all added anime
+- [x] Watchlist page showing all added anime with progress tracking
 - [x] Reading history page showing manga progress
 - [x] Logout functionality
-- [ ] Settings page for user preferences
+- [ ] Settings page for user preferences (future enhancement)
 
 ## Frontend - Admin Panel
 - [x] Admin dashboard with anime creation form

@@ -11,6 +11,7 @@ import Profile from "./pages/Profile";
 import AdminPanel from "./pages/AdminPanel";
 import MangaCatalog from "./pages/MangaCatalog";
 import MangaDetail from "./pages/MangaDetail";
+import Watchlist from "./pages/Watchlist";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -21,6 +22,7 @@ function Router() {
       <Route path={"/anime/:id"} component={AnimeDetail} />
       <Route path={"/manga"} component={MangaCatalog} />
       <Route path={"/manga/:id"} component={MangaDetail} />
+      <Route path={"/watchlist"} component={Watchlist} />
       <Route path={"/profile"} component={Profile} />
       <Route path={"/admin"} component={AdminPanel} />
       <Route path={"/404"} component={NotFound} />

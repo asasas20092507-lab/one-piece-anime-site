@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/select";
 import Navbar from "@/components/Navbar";
 import { Star, Heart, Share2, Clock } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 
 export default function AnimeDetail() {
@@ -20,6 +20,7 @@ export default function AnimeDetail() {
   const [selectedEpisode, setSelectedEpisode] = useState<number | null>(null);
   const [selectedSource, setSelectedSource] = useState<string>("");
   const [isInWatchlist, setIsInWatchlist] = useState(false);
+  const [timeUntilNext, setTimeUntilNext] = useState<string>("");
 
   const { user } = useAuth();
 
@@ -46,6 +47,38 @@ export default function AnimeDetail() {
       toast.success("Added to watchlist!");
     },
   });
+
+  // Calculate countdown to next episode
+  useEffect(() => {
+    if (!anime?.nextEpisodeDate) return;
+
+    const updateCountdown = () => {
+      const now = new Date().getTime();
+      const nextDate = new Date(anime.nextEpisodeDate!).getTime();
+      const diff = nextDate - now;
+
+      if (diff <= 0) {
+        setTimeUntilNext("Airing now!");
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+      if (days > 0) {
+        setTimeUntilNext(`${days}d ${hours}h`);
+      } else if (hours > 0) {
+        setTimeUntilNext(`${hours}h ${minutes}m`);
+      } else {
+        setTimeUntilNext(`${minutes}m`);
+      }
+    };
+
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 60000); // Update every minute
+    return () => clearInterval(interval);
+  }, [anime?.nextEpisodeDate]);
 
   const removeFromWatchlist = trpc.watchlist.remove.useMutation({
     onSuccess: () => {
@@ -180,18 +213,34 @@ export default function AnimeDetail() {
             </div>
 
             {anime.nextEpisodeDate && (
-              <div className="bg-card p-4 rounded-lg border-l-4 border-accent">
-                <div className="flex items-center gap-2">
+              <div className="bg-accent/10 p-4 rounded-lg border-2 border-accent">
+                <div className="flex items-center gap-3">
                   <Clock className="w-5 h-5 text-accent" />
-                  <div>
-                    <p className="text-sm text-muted-foreground">Next Episode</p>
-                    <p className="font-bold">
-                      {new Date(anime.nextEpisodeDate).toLocaleDateString()}
-                    </p>
+                  <div className="flex-1">
+                    <p className="text-sm text-muted-foreground">Next Episode Airs In</p>
+                    <div className="flex items-baseline gap-2">
+                      <p className="font-bold text-lg text-accent">{timeUntilNext || "Loading..."}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {new Date(anime.nextEpisodeDate).toLocaleDateString()}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
             )}
+
+
+
+
+
+
+
+
+
+
+
+
+
           </div>
         </div>
 

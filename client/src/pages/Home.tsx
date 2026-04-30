@@ -1,16 +1,24 @@
 import { useAuth } from "@/_core/hooks/useAuth";
-import { Button } from "@/components/ui/button";
-import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { Link } from "wouter";
-import { ChevronRight, Skull } from "lucide-react";
-import AnimeCard from "@/components/AnimeCard";
+import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
+import AnimeCard from "@/components/AnimeCard";
+import { Link } from "wouter";
+import { Skull, Compass, Anchor } from "lucide-react";
+import { getLoginUrl } from "@/const";
 
 export default function Home() {
-  const { user, loading: authLoading } = useAuth();
-  const { data: trendingAnime, isLoading: animeLoading } = trpc.anime.list.useQuery({
-    limit: 12,
+  const { user } = useAuth();
+
+  // Fetch trending anime
+  const { data: trendingAnime } = trpc.anime.list.useQuery({
+    limit: 6,
+    offset: 0,
+  });
+
+  // Fetch popular manga
+  const { data: popularManga } = trpc.manga.list.useQuery({
+    limit: 6,
     offset: 0,
   });
 
@@ -18,43 +26,47 @@ export default function Home() {
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
 
-      {/* Hero Banner */}
-      <section className="relative overflow-hidden py-20 md:py-32 bg-gradient-to-r from-card via-background to-card border-b-4 border-accent">
-        <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-2 gap-8 items-center">
+      {/* Hero Section */}
+      <section className="relative py-20 px-4 bg-gradient-to-b from-accent/10 to-background border-b-4 border-accent">
+        <div className="container mx-auto">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            {/* Left Content */}
             <div className="space-y-6">
               <div className="flex items-center gap-3">
-                <Skull className="w-12 h-12 text-accent animate-bounce" />
-                <h1 className="pirate-heading text-5xl md:text-6xl">Anime Voyage</h1>
+                <Skull className="w-8 h-8 text-accent" />
+                <h1 className="pirate-heading text-5xl">Anime Voyage</h1>
               </div>
-              
-              <p className="text-xl text-muted-foreground max-w-lg">
-                Embark on an epic journey through the world of anime and manga. Discover trending series, track your watchlist, and join the pirate crew of anime enthusiasts.
+
+              <p className="text-lg text-muted-foreground leading-relaxed">
+                Embark on an epic journey through the world of anime and manga. Discover trending
+                series, track your watchlist, and join the pirate crew of anime enthusiasts.
               </p>
 
-              <div className="flex gap-4 pt-4">
+              <div className="flex gap-4 flex-wrap">
                 <Link href="/anime">
-                  <Button className="btn-primary flex items-center gap-2">
+                  <Button className="btn-primary">
+                    <Compass className="w-4 h-4 mr-2" />
                     Explore Anime
-                    <ChevronRight className="w-4 h-4" />
                   </Button>
                 </Link>
-                {!user && !authLoading && (
+                {!user && (
                   <a href={getLoginUrl()}>
-                    <Button variant="outline" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground">
-                      Join Now
+                    <Button variant="outline">
+                      <Anchor className="w-4 h-4 mr-2" />
+                      Join the Crew
                     </Button>
                   </a>
                 )}
               </div>
             </div>
 
-            {/* Hero Image */}
-            <div className="relative h-96 hidden md:block">
-              <div className="absolute inset-0 bg-gradient-to-br from-accent to-secondary opacity-20 rounded-lg transform rotate-3" />
-              <div className="absolute inset-0 bg-gradient-to-tl from-accent to-secondary opacity-10 rounded-lg transform -rotate-3" />
-              <div className="relative h-full flex items-center justify-center">
-                <Skull className="w-48 h-48 text-accent opacity-30 animate-pulse" />
+            {/* Right Decoration */}
+            <div className="hidden md:flex items-center justify-center">
+              <div className="relative w-64 h-64">
+                <div className="absolute inset-0 bg-accent/20 rounded-full blur-3xl" />
+                <div className="relative flex items-center justify-center h-full">
+                  <Skull className="w-40 h-40 text-accent/50" />
+                </div>
               </div>
             </div>
           </div>
@@ -62,109 +74,188 @@ export default function Home() {
       </section>
 
       {/* Trending Anime Section */}
-      <section className="py-16 md:py-24">
-        <div className="container mx-auto px-4">
-          <div className="mb-12">
-            <h2 className="pirate-heading text-4xl mb-2">Trending Now</h2>
-            <div className="w-16 h-1 bg-accent rounded-full" />
+      <section className="py-16 px-4">
+        <div className="container mx-auto">
+          <div className="mb-8">
+            <h2 className="pirate-heading text-3xl mb-2">Trending Now</h2>
+            <div className="w-12 h-1 bg-accent rounded-full" />
           </div>
 
-          {animeLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[...Array(8)].map((_, i) => (
-                <div key={i} className="shimmer-loading rounded-lg h-80" />
-              ))}
-            </div>
-          ) : trendingAnime && trendingAnime.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {trendingAnime.map((anime) => (
-                <AnimeCard key={anime.id} anime={anime} />
-              ))}
-            </div>
+          {trendingAnime && trendingAnime.length > 0 ? (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                {trendingAnime.slice(0, 3).map((anime) => (
+                  <Link key={anime.id} href={`/anime/${anime.id}`}>
+                    <AnimeCard anime={anime} />
+                  </Link>
+                ))}
+              </div>
+
+              <div className="text-center">
+                <Link href="/anime">
+                  <Button variant="outline" className="border-2 border-accent">
+                    View All Anime
+                  </Button>
+                </Link>
+              </div>
+            </>
           ) : (
-            <div className="text-center py-12">
-              <p className="text-muted-foreground text-lg">No anime found. Check back later!</p>
+            <div className="text-center py-12 text-muted-foreground">
+              <p>No anime available yet</p>
             </div>
           )}
+        </div>
+      </section>
 
-          <div className="flex justify-center mt-12">
-            <Link href="/anime">
-              <Button className="btn-primary flex items-center gap-2">
-                View All Anime
-                <ChevronRight className="w-4 h-4" />
-              </Button>
-            </Link>
+      {/* Popular Manga Section */}
+      <section className="py-16 px-4 bg-card/50 border-y-2 border-accent">
+        <div className="container mx-auto">
+          <div className="mb-8">
+            <h2 className="pirate-heading text-3xl mb-2">Popular Manga</h2>
+            <div className="w-12 h-1 bg-accent rounded-full" />
           </div>
+
+          {popularManga && popularManga.length > 0 ? (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                {popularManga.slice(0, 3).map((manga) => (
+                  <Link key={manga.id} href={`/manga/${manga.id}`}>
+                    <div className="wanted-poster cursor-pointer group">
+                      <div className="wanted-label">MANGA</div>
+
+                      <div className="relative overflow-hidden rounded-lg mb-4 h-64">
+                        {manga.posterUrl ? (
+                          <img
+                            src={manga.posterUrl}
+                            alt={manga.title}
+                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-background flex items-center justify-center">
+                            <span className="text-muted text-center px-4">No Image</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <h3 className="pirate-heading text-lg line-clamp-2">{manga.title}</h3>
+
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs px-2 py-1 bg-accent text-accent-foreground rounded font-bold">
+                            {manga.status}
+                          </span>
+                          {manga.rating && (
+                            <span className="text-sm font-bold text-accent">{manga.rating}/10</span>
+                          )}
+                        </div>
+
+                        {manga.author && (
+                          <p className="text-xs text-muted-foreground">Author: {manga.author}</p>
+                        )}
+
+                        {manga.genres && (
+                          <p className="text-xs text-muted line-clamp-2">{manga.genres}</p>
+                        )}
+
+                        <div className="pt-2 border-t border-border">
+                          <p className="text-xs text-muted">
+                            {manga.totalChapters ? `${manga.totalChapters} Chapters` : "TBA"}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+
+              <div className="text-center">
+                <Link href="/manga">
+                  <Button variant="outline" className="border-2 border-accent">
+                    View All Manga
+                  </Button>
+                </Link>
+              </div>
+            </>
+          ) : (
+            <div className="text-center py-12 text-muted-foreground">
+              <p>No manga available yet</p>
+            </div>
+          )}
         </div>
       </section>
 
       {/* Features Section */}
-      <section className="py-16 md:py-24 bg-card border-y-4 border-accent">
-        <div className="container mx-auto px-4">
-          <h2 className="pirate-heading text-4xl mb-12 text-center">Why Join Our Crew?</h2>
+      <section className="py-16 px-4">
+        <div className="container mx-auto">
+          <div className="mb-8">
+            <h2 className="pirate-heading text-3xl mb-2">Why Join Our Crew?</h2>
+            <div className="w-12 h-1 bg-accent rounded-full" />
+          </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-3 gap-6">
             {[
               {
-                icon: "🎬",
-                title: "Watch Anime",
-                description: "Stream your favorite anime with multiple dubbing and subtitle options.",
+                icon: <Skull className="w-8 h-8" />,
+                title: "Vast Catalog",
+                description: "Explore thousands of anime and manga titles from all genres",
               },
               {
-                icon: "📖",
-                title: "Read Manga",
-                description: "Read manga chapters with a smooth page-by-page viewer.",
-              },
-              {
-                icon: "⭐",
+                icon: <Compass className="w-8 h-8" />,
                 title: "Track Progress",
-                description: "Keep track of your watchlist and reading history.",
+                description: "Keep track of your watchlist and reading history",
               },
-            ].map((feature, i) => (
-              <div key={i} className="p-6 bg-background rounded-lg border-2 border-accent hover:shadow-lg transition-all">
-                <div className="text-4xl mb-4">{feature.icon}</div>
-                <h3 className="text-xl font-bold text-accent mb-2">{feature.title}</h3>
-                <p className="text-muted-foreground">{feature.description}</p>
+              {
+                icon: <Anchor className="w-8 h-8" />,
+                title: "Community",
+                description: "Join a pirate crew of anime and manga enthusiasts",
+              },
+            ].map((feature, idx) => (
+              <div
+                key={idx}
+                className="bg-card p-6 rounded-lg border-2 border-border hover:border-accent transition-all group"
+              >
+                <div className="text-accent mb-4 group-hover:scale-110 transition-transform">
+                  {feature.icon}
+                </div>
+                <h3 className="pirate-heading text-lg mb-2">{feature.title}</h3>
+                <p className="text-muted-foreground text-sm">{feature.description}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-card border-t-4 border-accent py-8">
-        <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-4 gap-8 mb-8">
-            <div>
-              <h4 className="font-bold text-accent mb-4">Anime Voyage</h4>
-              <p className="text-sm text-muted-foreground">Your ultimate anime and manga platform.</p>
-            </div>
-            <div>
-              <h4 className="font-bold text-accent mb-4">Quick Links</h4>
-              <ul className="space-y-2 text-sm">
-                <li><Link href="/anime"><a className="text-muted-foreground hover:text-accent">Browse Anime</a></Link></li>
-                <li><Link href="/manga"><a className="text-muted-foreground hover:text-accent">Browse Manga</a></Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-bold text-accent mb-4">Community</h4>
-              <ul className="space-y-2 text-sm">
-                <li><a href="#" className="text-muted-foreground hover:text-accent">Discord</a></li>
-                <li><a href="#" className="text-muted-foreground hover:text-accent">Twitter</a></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-bold text-accent mb-4">Legal</h4>
-              <ul className="space-y-2 text-sm">
-                <li><a href="#" className="text-muted-foreground hover:text-accent">Privacy</a></li>
-                <li><a href="#" className="text-muted-foreground hover:text-accent">Terms</a></li>
-              </ul>
-            </div>
-          </div>
+      {/* CTA Section */}
+      <section className="py-16 px-4 bg-accent/10 border-t-4 border-accent">
+        <div className="container mx-auto text-center">
+          <h2 className="pirate-heading text-3xl mb-4">Ready to Set Sail?</h2>
+          <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
+            Create an account to save your favorite anime, track your reading progress, and join
+            our community of anime enthusiasts.
+          </p>
+          {!user ? (
+            <a href={getLoginUrl()}>
+              <Button className="btn-primary btn-lg">
+                <Anchor className="w-5 h-5 mr-2" />
+                Join the Crew Now
+              </Button>
+            </a>
+          ) : (
+            <Link href="/anime">
+              <Button className="btn-primary btn-lg">
+                <Compass className="w-5 h-5 mr-2" />
+                Start Exploring
+              </Button>
+            </Link>
+          )}
+        </div>
+      </section>
 
-          <div className="border-t border-border pt-8 text-center text-sm text-muted-foreground">
-            <p>&copy; 2026 Anime Voyage. All rights reserved. ⚓</p>
-          </div>
+      {/* Footer */}
+      <footer className="bg-card border-t-2 border-accent py-8 px-4">
+        <div className="container mx-auto text-center text-muted-foreground text-sm">
+          <p>&copy; 2026 Anime Voyage. All rights reserved.</p>
+          <p className="mt-2">Sailing the seas of anime and manga...</p>
         </div>
       </footer>
     </div>
